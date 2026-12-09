@@ -192,6 +192,22 @@ test("awards are listed in order, are optional, and need a title and org", () =>
   assert.ok(render(undated).includes(`<strong>${esc(undated.awards[1].title)}</strong><span>${esc(undated.awards[1].org)}</span>`));
 });
 
+test("certifications need a title, an org, and a date the track can group on", () => {
+  const bad = copy();
+  bad.certifications[0] = { title: "Course", date: "Dec 2026" };
+  assert.ok(validate(bad).includes("certifications[0] needs title and org"));
+  for (const date of ["2026", "Dec 2026"]) {
+    const ok = copy();
+    ok.certifications[0].date = date;
+    assert.deepEqual(validate(ok), []);
+  }
+  for (const date of ["", "December 2026", "12/2026", "Dec", "Dec 26"]) {
+    const off = copy();
+    off.certifications[0].date = date;
+    assert.ok(validate(off).some((p) => p.startsWith("certifications[0].date")), `${date} should be rejected`);
+  }
+});
+
 test("recommendations show a word-for-word pull quote, the person, and the full text", () => {
   const html = render(content);
   for (const r of content.recommendations) {

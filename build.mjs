@@ -13,6 +13,7 @@ export const FORM_ENDPOINT = "https://api.web3forms.com/submit";
 // this site ('self'), or Web3Forms' redirect back to thanks.html is blocked.
 const FORM_ENDPOINT_ORIGIN = "https://api.web3forms.com";
 const ACCESS_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MONTH_YEAR = /^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )?\d{4}$/;
 
 /** The contact form shows only once a Web3Forms access key is set in content.json. */
 export function hasForm(c) {
@@ -80,6 +81,11 @@ export function validate(c) {
   }
   for (const [i, a] of (c?.awards ?? []).entries()) {
     need(text(a.title) && text(a.org), `awards[${i}] needs title and org`);
+  }
+  for (const [i, c2] of (c?.certifications ?? []).entries()) {
+    need(text(c2.title) && text(c2.org), `certifications[${i}] needs title and org`);
+    // "Dec 2026" or, when the issuer only dated it by year, "2023". The track groups on the year.
+    need(MONTH_YEAR.test(c2.date ?? ""), `certifications[${i}].date must be a year, or a short month and a year like "Dec 2026"`);
   }
   for (const [i, e] of (c?.experience ?? []).entries()) {
     need(text(e.dates) && text(e.title) && text(e.org), `experience[${i}] needs dates, title, and org`);

@@ -659,6 +659,93 @@
       "year": "Apr 2023"
     }
   ],
+  "certifications": [
+    {
+      "title": "Data Fundamentals",
+      "org": "IBM SkillsBuild",
+      "date": "Dec 2026"
+    },
+    {
+      "title": "Claude with Google Cloud's Vertex AI",
+      "org": "Anthropic",
+      "date": "Apr 2026"
+    },
+    {
+      "title": "AI Fluency: Framework and Foundations",
+      "org": "Anthropic",
+      "date": "Apr 2026"
+    },
+    {
+      "title": "Claude 101",
+      "org": "Anthropic",
+      "date": "Mar 2026"
+    },
+    {
+      "title": "Java Programming: Solving Problems with Software",
+      "org": "Duke University",
+      "date": "Aug 2025"
+    },
+    {
+      "title": "Programming Foundations with JavaScript, HTML and CSS",
+      "org": "Duke University",
+      "date": "Jul 2025"
+    },
+    {
+      "title": "Agile and Scrum training",
+      "org": "Wipro Internal",
+      "date": "2024"
+    },
+    {
+      "title": "DevOps: Continuous Delivery L1",
+      "org": "Wipro Internal",
+      "date": "2023"
+    },
+    {
+      "title": "Six Sigma, Lean and QA training",
+      "org": "Wipro Internal",
+      "date": "2022"
+    },
+    {
+      "title": "AWS Partner: IoT on AWS (Technical)",
+      "org": "Amazon Web Services",
+      "date": "Nov 2021"
+    },
+    {
+      "title": "AWS Fundamentals: Going Cloud-Native",
+      "org": "Coursera",
+      "date": "Sep 2020"
+    },
+    {
+      "title": "Data Structures",
+      "org": "UC San Diego Extended Studies",
+      "date": "Sep 2020"
+    },
+    {
+      "title": "Introduction to Data Science in Python",
+      "org": "Coursera",
+      "date": "Sep 2020"
+    },
+    {
+      "title": "Algorithms and Software Engineering for Professionals",
+      "org": "Eduonix",
+      "date": "May 2020"
+    },
+    {
+      "title": "Complete SQL Bootcamp with MySQL, PHP and Python",
+      "org": "Udemy",
+      "date": "May 2020"
+    },
+    {
+      "title": "Introduction to Python Programming",
+      "org": "Udemy",
+      "date": "Apr 2020"
+    },
+    {
+      "title": "Vocational Training",
+      "org": "Bharat Sanchar Nigam Limited",
+      "date": "Jun 2019"
+    }
+  ],
   "leadership": [
     {
       "title": "Graduate Senator",
