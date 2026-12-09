@@ -647,6 +647,7 @@ export function terminalData(c) {
     ],
     experience: c.experience.map((e) => ({ title: e.title, org: e.org, dates: e.dates })),
     awards: (c.awards ?? []).map((a) => ({ title: a.title, org: a.org })),
+    certifications: (c.certifications ?? []).map((cert) => ({ title: cert.title, org: cert.org, date: cert.date })),
     leadership: (c.leadership ?? []).map((l) => ({ title: l.title, org: l.org, dates: l.dates ?? "" })),
     quick: (c.quickView?.items ?? []).map((q) => ({ label: q.label, value: q.value })),
   };

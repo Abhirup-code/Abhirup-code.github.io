@@ -223,6 +223,14 @@ test("the certifications track runs newest first, one column per year", () => {
   assert.ok(!render(none).includes('id="certifications"'));
 });
 
+test("the terminal can list the certifications, and its file name resolves", () => {
+  const data = terminalData(content);
+  assert.deepEqual(data.certifications, content.certifications.map((c) => ({ title: c.title, org: c.org, date: c.date })));
+  const app = readFileSync(new URL("../assets/app.js", import.meta.url), "utf8");
+  assert.match(app, /certs: \{/);
+  assert.ok(app.includes("certs.txt"), "ls and cat both know the file");
+});
+
 test("recommendations show a word-for-word pull quote, the person, and the full text", () => {
   const html = render(content);
   for (const r of content.recommendations) {

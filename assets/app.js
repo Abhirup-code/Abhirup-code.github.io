@@ -394,6 +394,13 @@
         about: "honors and awards",
         run: function () { data.awards.forEach(function (a) { line("  * " + a.title + " (" + a.org + ")"); }); }
       },
+      certs: {
+        about: "certifications and training",
+        run: function () {
+          // Right-align so the bare years line up under the "Dec 2026" ones.
+          (data.certifications || []).forEach(function (c) { line("  " + ("        " + c.date).slice(-8) + "  " + c.title + " (" + c.org + ")"); });
+        }
+      },
       leadership: {
         about: "leadership and volunteering",
         run: function () {
@@ -446,13 +453,13 @@
       },
       ls: {
         about: "list files",
-        run: function () { line("about.txt  projects/  experience/  skills.txt  awards.txt  resume.pdf  contact.txt"); }
+        run: function () { line("about.txt  projects/  experience/  skills.txt  awards.txt  certs.txt  resume.pdf  contact.txt"); }
       },
       cat: {
         about: "cat <file>",
         hidden: true,
         run: function (args) {
-          var map = { "about.txt": "whoami", "skills.txt": "skills", "awards.txt": "awards", "contact.txt": "contact", "resume.pdf": "resume", "projects": "projects", "projects/": "projects", "experience": "experience", "experience/": "experience" };
+          var map = { "about.txt": "whoami", "skills.txt": "skills", "awards.txt": "awards", "certs.txt": "certs", "contact.txt": "contact", "resume.pdf": "resume", "projects": "projects", "projects/": "projects", "experience": "experience", "experience/": "experience" };
           var cmd = map[(args[0] || "").toLowerCase()];
           if (cmd) commands[cmd].run([]);
           else line("cat: " + (args[0] || "") + ": No such file. Try ls.", "t-err");
