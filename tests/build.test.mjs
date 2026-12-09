@@ -208,6 +208,21 @@ test("certifications need a title, an org, and a date the track can group on", (
   }
 });
 
+test("the certifications track runs newest first, one column per year", () => {
+  const html = render(content);
+  const section = html.slice(html.indexOf('id="certifications"'), html.indexOf('id="awards"'));
+  const years = [...section.matchAll(/class="cert-yr">(\d{4})</g)].map((m) => m[1]);
+  assert.deepEqual(years, [...new Set(years)], "each year gets one column");
+  assert.deepEqual(years, [...years].sort().reverse(), "newest year is on the left");
+  for (const cert of content.certifications) assert.ok(section.includes(esc(cert.title)), cert.title);
+  // A bare year shows the year on the pill and nothing after the issuer.
+  const bare = content.certifications.find((c) => c.date.length === 4);
+  assert.ok(section.includes(`<strong>${esc(bare.title)}</strong><span>${esc(bare.org)}</span>`));
+  const none = copy();
+  delete none.certifications;
+  assert.ok(!render(none).includes('id="certifications"'));
+});
+
 test("recommendations show a word-for-word pull quote, the person, and the full text", () => {
   const html = render(content);
   for (const r of content.recommendations) {

@@ -482,6 +482,27 @@ button.btn { font: 600 16px var(--sans); cursor: pointer; }
 .award-star { width: 28px; height: 28px; fill: var(--accent-text); transition: transform .4s; }
 .award:hover .award-star { transform: rotate(72deg) scale(1.15); }
 
+/* Certifications: a horizontal track, one column per year, oldest on the left */
+.certs { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 16px; padding-top: 32px; padding-bottom: 56px; }
+.certs .section-head { grid-column: 1 / span 7; }
+.cert-track { grid-column: 1 / -1; margin-top: 32px; overflow-x: auto; scroll-snap-type: x proximity; padding-bottom: 16px; }
+.cert-track:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; border-radius: 8px; }
+.cert-years { position: relative; display: flex; align-items: flex-start; min-width: max-content; list-style: none; margin: 0; padding: 56px 0 0; }
+/* The axis sits under the year pills and runs the whole scrollable width. */
+.cert-years::before { content: ""; position: absolute; left: 0; right: 0; top: 48px; height: 3px; background: var(--ink); }
+.cert-year { position: relative; scroll-snap-align: start; display: flex; flex-direction: column; gap: 10px; padding: 0 20px; border-left: 1px dashed var(--line); }
+.cert-year:first-child { border-left: 0; }
+.cert-yr { position: absolute; top: -56px; left: 20px; margin: 0; font: 900 15px/1 var(--serif); background: var(--ink); color: var(--paper); padding: 7px 11px; border-radius: 999px; }
+.cert-year::after { content: ""; position: absolute; top: -9px; left: 26px; width: 14px; height: 14px; border-radius: 999px; background: var(--accent); border: 3px solid var(--paper); }
+/* One busy year would otherwise set the height of the whole track, so a long year wraps into a
+   second column of its own instead of leaving every other year sitting over empty space. */
+.cert-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; flex-wrap: wrap; align-content: flex-start; gap: 10px; max-height: 420px; }
+.cert { width: 236px; background: var(--surface); border: 2px solid var(--ink); border-radius: 14px; padding: 13px 15px; transition: transform .25s, background .25s; }
+.cert:hover { transform: translateY(-3px); background: var(--paper); }
+.cert strong { display: block; font: 700 15px/1.25 var(--serif); }
+.cert span { display: block; margin-top: 4px; font-size: 12.5px; color: var(--muted); }
+.cert-hint { grid-column: 1 / -1; margin: 0; font-size: 13px; color: var(--muted); }
+
 /* Contact */
 .contact { margin-top: 24px; background: var(--accent); color: var(--on-accent); padding: 72px 0; }
 .contact h2 { font: 900 clamp(48px, 7vw, 88px)/0.92 var(--serif); letter-spacing: -0.03em; }
@@ -553,7 +574,7 @@ button.btn { font: 600 16px var(--sans); cursor: pointer; }
 @media (max-width: 960px) {
   .tile:nth-child(n) { grid-column: span 6; grid-row: auto; }
   .tile:nth-child(1) { grid-column: 1 / -1; min-height: 280px; }
-  .section-head, .timeline, .awards .section-head, .award-list, .recs .section-head, .rec-carousel, .leadership .section-head, .lead-list, .postmortems .pm-list { grid-column: 1 / -1; }
+  .section-head, .timeline, .awards .section-head, .award-list, .recs .section-head, .rec-carousel, .leadership .section-head, .lead-list, .postmortems .pm-list, .certs .section-head { grid-column: 1 / -1; }
   .postmortems .pm-list { margin-top: 24px; }
   .lead-list { margin-top: 24px; }
   .rec-list { margin-top: 24px; gap: 40px; }

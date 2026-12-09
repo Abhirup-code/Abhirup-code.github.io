@@ -575,6 +575,41 @@ function quickDialog(c) {
   </dialog>`;
 }
 
+/** Groups certifications by the year in their date, newest group first, keeping each group's own order. */
+export function certYears(certs) {
+  const years = [];
+  for (const cert of certs ?? []) {
+    const year = cert.date.slice(-4);
+    const last = years[years.length - 1];
+    if (last && last.year === year) last.items.push(cert);
+    else years.push({ year, items: [cert] });
+  }
+  return years;
+}
+
+function certSection(c) {
+  const years = certYears(c.certifications);
+  return `
+  <section class="certs wrap" id="certifications" aria-labelledby="certs-heading">
+    <div class="section-head">
+      <span class="eyebrow">Credentials</span>
+      <h2 id="certs-heading">Certifications &amp; <em>training.</em></h2>
+    </div>
+    <div class="cert-track" tabindex="0" role="region" aria-label="Certifications by year. Scrolls sideways.">
+      <ol class="cert-years">${years.map((y) => `
+        <li class="cert-year">
+          <h3 class="cert-yr">${esc(y.year)}</h3>
+          <ul class="cert-list">${y.items.map((cert) => `
+            <li class="cert"><strong>${esc(cert.title)}</strong><span>${esc(cert.org)}${cert.date.length > 4 ? ` · ${esc(cert.date.slice(0, 3))}` : ""}</span></li>`).join("")}
+          </ul>
+        </li>`).join("")}
+      </ol>
+    </div>
+    <p class="cert-hint" aria-hidden="true">Scroll sideways →</p>
+  </section>
+`;
+}
+
 function leadershipSection(c) {
   return `
   <section class="leadership wrap" id="leadership" aria-labelledby="lead-heading">
@@ -782,7 +817,7 @@ ${(c.recommendations ?? []).length ? `  <section class="recs wrap" id="recommend
       ${(c.skills ?? []).map((s) => `<div class="skill-group"><h3>${esc(s.group)}</h3><ul class="chips">${s.items.map((it) => skillChip(c, it, s.style)).join("")}</ul></div>`).join("\n      ")}
     </div>
   </section>
-${(c.awards ?? []).length ? `
+${(c.certifications ?? []).length ? certSection(c) : ""}${(c.awards ?? []).length ? `
   <section class="awards wrap" id="awards" aria-labelledby="awards-heading">
     <div class="section-head">
       <span class="eyebrow">Recognition</span>
