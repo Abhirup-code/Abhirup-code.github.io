@@ -192,6 +192,45 @@ test("awards are listed in order, are optional, and need a title and org", () =>
   assert.ok(render(undated).includes(`<strong>${esc(undated.awards[1].title)}</strong><span>${esc(undated.awards[1].org)}</span>`));
 });
 
+test("certifications need a title, an org, and a date the track can group on", () => {
+  const bad = copy();
+  bad.certifications[0] = { title: "Course", date: "Dec 2026" };
+  assert.ok(validate(bad).includes("certifications[0] needs title and org"));
+  for (const date of ["2026", "Dec 2026"]) {
+    const ok = copy();
+    ok.certifications[0].date = date;
+    assert.deepEqual(validate(ok), []);
+  }
+  for (const date of ["", "December 2026", "12/2026", "Dec", "Dec 26"]) {
+    const off = copy();
+    off.certifications[0].date = date;
+    assert.ok(validate(off).some((p) => p.startsWith("certifications[0].date")), `${date} should be rejected`);
+  }
+});
+
+test("the certifications track runs newest first, one column per year", () => {
+  const html = render(content);
+  const section = html.slice(html.indexOf('id="certifications"'), html.indexOf('id="awards"'));
+  const years = [...section.matchAll(/class="cert-yr">(\d{4})</g)].map((m) => m[1]);
+  assert.deepEqual(years, [...new Set(years)], "each year gets one column");
+  assert.deepEqual(years, [...years].sort().reverse(), "newest year is on the left");
+  for (const cert of content.certifications) assert.ok(section.includes(esc(cert.title)), cert.title);
+  // A bare year shows the year on the pill and nothing after the issuer.
+  const bare = content.certifications.find((c) => c.date.length === 4);
+  assert.ok(section.includes(`<strong>${esc(bare.title)}</strong><span>${esc(bare.org)}</span>`));
+  const none = copy();
+  delete none.certifications;
+  assert.ok(!render(none).includes('id="certifications"'));
+});
+
+test("the terminal can list the certifications, and its file name resolves", () => {
+  const data = terminalData(content);
+  assert.deepEqual(data.certifications, content.certifications.map((c) => ({ title: c.title, org: c.org, date: c.date })));
+  const app = readFileSync(new URL("../assets/app.js", import.meta.url), "utf8");
+  assert.match(app, /certs: \{/);
+  assert.ok(app.includes("certs.txt"), "ls and cat both know the file");
+});
+
 test("recommendations show a word-for-word pull quote, the person, and the full text", () => {
   const html = render(content);
   for (const r of content.recommendations) {

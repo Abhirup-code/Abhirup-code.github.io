@@ -13,6 +13,7 @@ export const FORM_ENDPOINT = "https://api.web3forms.com/submit";
 // this site ('self'), or Web3Forms' redirect back to thanks.html is blocked.
 const FORM_ENDPOINT_ORIGIN = "https://api.web3forms.com";
 const ACCESS_KEY = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MONTH_YEAR = /^(?:(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) )?\d{4}$/;
 
 /** The contact form shows only once a Web3Forms access key is set in content.json. */
 export function hasForm(c) {
@@ -80,6 +81,11 @@ export function validate(c) {
   }
   for (const [i, a] of (c?.awards ?? []).entries()) {
     need(text(a.title) && text(a.org), `awards[${i}] needs title and org`);
+  }
+  for (const [i, c2] of (c?.certifications ?? []).entries()) {
+    need(text(c2.title) && text(c2.org), `certifications[${i}] needs title and org`);
+    // "Dec 2026" or, when the issuer only dated it by year, "2023". The track groups on the year.
+    need(MONTH_YEAR.test(c2.date ?? ""), `certifications[${i}].date must be a year, or a short month and a year like "Dec 2026"`);
   }
   for (const [i, e] of (c?.experience ?? []).entries()) {
     need(text(e.dates) && text(e.title) && text(e.org), `experience[${i}] needs dates, title, and org`);
@@ -569,6 +575,41 @@ function quickDialog(c) {
   </dialog>`;
 }
 
+/** Groups certifications by the year in their date, newest group first, keeping each group's own order. */
+export function certYears(certs) {
+  const years = [];
+  for (const cert of certs ?? []) {
+    const year = cert.date.slice(-4);
+    const last = years[years.length - 1];
+    if (last && last.year === year) last.items.push(cert);
+    else years.push({ year, items: [cert] });
+  }
+  return years;
+}
+
+function certSection(c) {
+  const years = certYears(c.certifications);
+  return `
+  <section class="certs wrap" id="certifications" aria-labelledby="certs-heading">
+    <div class="section-head">
+      <span class="eyebrow">Credentials</span>
+      <h2 id="certs-heading">Certifications &amp; <em>training.</em></h2>
+    </div>
+    <div class="cert-track" tabindex="0" role="region" aria-label="Certifications by year. Scrolls sideways.">
+      <ol class="cert-years">${years.map((y) => `
+        <li class="cert-year">
+          <h3 class="cert-yr">${esc(y.year)}</h3>
+          <ul class="cert-list">${y.items.map((cert) => `
+            <li class="cert"><strong>${esc(cert.title)}</strong><span>${esc(cert.org)}${cert.date.length > 4 ? ` · ${esc(cert.date.slice(0, 3))}` : ""}</span></li>`).join("")}
+          </ul>
+        </li>`).join("")}
+      </ol>
+    </div>
+    <p class="cert-hint" aria-hidden="true">Scroll sideways →</p>
+  </section>
+`;
+}
+
 function leadershipSection(c) {
   return `
   <section class="leadership wrap" id="leadership" aria-labelledby="lead-heading">
@@ -606,6 +647,7 @@ export function terminalData(c) {
     ],
     experience: c.experience.map((e) => ({ title: e.title, org: e.org, dates: e.dates })),
     awards: (c.awards ?? []).map((a) => ({ title: a.title, org: a.org })),
+    certifications: (c.certifications ?? []).map((cert) => ({ title: cert.title, org: cert.org, date: cert.date })),
     leadership: (c.leadership ?? []).map((l) => ({ title: l.title, org: l.org, dates: l.dates ?? "" })),
     quick: (c.quickView?.items ?? []).map((q) => ({ label: q.label, value: q.value })),
   };
@@ -776,7 +818,7 @@ ${(c.recommendations ?? []).length ? `  <section class="recs wrap" id="recommend
       ${(c.skills ?? []).map((s) => `<div class="skill-group"><h3>${esc(s.group)}</h3><ul class="chips">${s.items.map((it) => skillChip(c, it, s.style)).join("")}</ul></div>`).join("\n      ")}
     </div>
   </section>
-${(c.awards ?? []).length ? `
+${(c.certifications ?? []).length ? certSection(c) : ""}${(c.awards ?? []).length ? `
   <section class="awards wrap" id="awards" aria-labelledby="awards-heading">
     <div class="section-head">
       <span class="eyebrow">Recognition</span>
