@@ -241,6 +241,8 @@ test("the certifications track loops, without the page carrying anything twice",
   const css = readFileSync(new URL("../assets/styles.css", import.meta.url), "utf8");
   assert.match(css, /\.cert-track::-webkit-scrollbar \{ display: none; \}/);
   assert.ok(!/\.cert-track \{[^}]*scroll-snap-type/.test(css), "snap points would fight the slide");
+  // Both ends fade, or cards arrive and leave by being sliced against a hard edge.
+  assert.match(css, /\.cert-track \{ -webkit-mask-image: linear-gradient\(90deg[^}]*\bmask-image: linear-gradient\(90deg/);
   // Both copies must look the same or the seam shows, so no year may be styled as the first.
   assert.ok(!css.includes(".cert-year:first-child"), "the first year keeps its divider");
 });
