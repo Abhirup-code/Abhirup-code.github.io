@@ -611,3 +611,66 @@
     });
   }
 })();
+
+/* The certifications track slides leftward for ever, and gets out of the way the moment anyone
+   touches it. A seamless loop needs the years to appear twice, so a second copy is built here
+   rather than written into the page: that way the HTML carries each credential exactly once,
+   for screen readers and for search engines, and the copy is hidden from both. */
+(function () {
+  var track = document.querySelector(".cert-track");
+  if (!track || !window.requestAnimationFrame) return;
+  if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+  var list = track.querySelector(".cert-years");
+  if (!list) return;
+  var years = [].slice.call(list.children);
+  if (!years.length) return;
+
+  years.forEach(function (year) {
+    var copy = year.cloneNode(true);
+    copy.setAttribute("aria-hidden", "true");
+    list.appendChild(copy);
+  });
+
+  var SPEED = 24;   // pixels a second
+  var IDLE = 3000;  // how long a hand on it stops the slide, ms
+  // Scrolling this far puts the copy exactly where the original was, so resetting is invisible.
+  var lap = 0, held = false, onScreen = false, last = 0, waitUntil = 0, pos = 0, wrote = -1;
+
+  function measure() { lap = list.children[years.length].offsetLeft - years[0].offsetLeft; }
+
+  function frame(now) {
+    requestAnimationFrame(frame);
+    var dt = last ? (now - last) / 1000 : 0;
+    last = now;
+    // dt is junk across a background tab or a long task, so sit that frame out.
+    if (!onScreen || held || now < waitUntil || dt <= 0 || dt > 0.25 || lap <= 0) return;
+    // A frame's step is well under a pixel and the browser rounds scrollLeft, so the position is
+    // carried in pos and only read back off the element when a person has moved it themselves.
+    pos += SPEED * dt;
+    while (pos >= lap) pos -= lap;
+    track.scrollLeft = pos;
+    wrote = track.scrollLeft;
+  }
+
+  track.addEventListener("scroll", function () {
+    if (Math.abs(track.scrollLeft - wrote) < 1.5) return;
+    pos = track.scrollLeft;
+    waitUntil = performance.now() + IDLE;
+  }, { passive: true });
+
+  ["pointerenter", "focusin"].forEach(function (e) {
+    track.addEventListener(e, function () { held = true; });
+  });
+  ["pointerleave", "focusout"].forEach(function (e) {
+    track.addEventListener(e, function () { held = false; });
+  });
+  window.addEventListener("resize", measure);
+
+  if (window.IntersectionObserver) {
+    new IntersectionObserver(function (seen) { onScreen = seen[0].isIntersecting; }, { threshold: 0.2 }).observe(track);
+  } else {
+    onScreen = true;
+  }
+  measure();
+  requestAnimationFrame(frame);
+})();

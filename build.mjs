@@ -605,7 +605,6 @@ function certSection(c) {
         </li>`).join("")}
       </ol>
     </div>
-    <p class="cert-hint" aria-hidden="true">Scroll sideways →</p>
   </section>
 `;
 }
