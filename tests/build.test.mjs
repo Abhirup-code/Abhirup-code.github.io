@@ -223,6 +223,28 @@ test("the certifications track runs newest first, one column per year", () => {
   assert.ok(!render(none).includes('id="certifications"'));
 });
 
+test("the certifications track loops, without the page carrying anything twice", () => {
+  const app = readFileSync(new URL("../assets/app.js", import.meta.url), "utf8");
+  const slide = app.slice(app.indexOf('document.querySelector(".cert-track")'));
+  assert.match(slide, /prefers-reduced-motion: reduce/, "the slide yields to the setting");
+  assert.ok(slide.indexOf("prefers-reduced-motion") < slide.indexOf("cloneNode"), "and yields before it clones");
+  assert.match(slide, /copy\.setAttribute\("aria-hidden", "true"\)/, "the loop's second copy is hidden from readers");
+  for (const hook of ["pointerenter", "pointerleave", "focusin", "focusout", "IntersectionObserver"]) {
+    assert.ok(slide.includes(hook), `${hook} keeps it out of the way`);
+  }
+  // The copy is made in the browser, so the document itself still names each credential once.
+  const html = render(content);
+  for (const cert of content.certifications) {
+    const hits = html.split(`<strong>${esc(cert.title)}</strong>`).length - 1;
+    assert.equal(hits, 1, `${cert.title} appears once`);
+  }
+  const css = readFileSync(new URL("../assets/styles.css", import.meta.url), "utf8");
+  assert.match(css, /\.cert-track::-webkit-scrollbar \{ display: none; \}/);
+  assert.ok(!/\.cert-track \{[^}]*scroll-snap-type/.test(css), "snap points would fight the slide");
+  // Both copies must look the same or the seam shows, so no year may be styled as the first.
+  assert.ok(!css.includes(".cert-year:first-child"), "the first year keeps its divider");
+});
+
 test("the terminal can list the certifications, and its file name resolves", () => {
   const data = terminalData(content);
   assert.deepEqual(data.certifications, content.certifications.map((c) => ({ title: c.title, org: c.org, date: c.date })));
